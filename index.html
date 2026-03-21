@@ -1,1 +1,156 @@
-<\!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>温泉旅館タイクーンゲーム</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}h1{font-size:2.5rem;margin-bottom:.5rem}.sub{color:#94a3b8;margin-bottom:2rem}.badge{display:inline-block;padding:.4rem 1rem;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:999px;color:#38bdf8;font-size:.85rem;margin-bottom:1.5rem}.desc{max-width:400px;color:#94a3b8;line-height:1.8}.wip{margin-top:2rem;padding:1rem 2rem;background:rgba(255,255,255,.05);border-radius:8px;font-size:.85rem;color:#64748b}</style></head><body><div style="font-size:4rem;margin-bottom:1rem">🚧</div><h1>🛁 温泉タイクーン 温泉旅館タイクーンゲーム</h1><p class="sub">onsen-tycoon</p><div class="badge">開発中</div><p class="desc">このアプリは現在開発中です。もうすぐ遊べるようになります！</p><div class="wip">🛠 Under Construction — Coming Soon</div></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>温泉タイクーン</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Hiragino Kaku Gothic ProN',sans-serif;background:linear-gradient(180deg,#1a237e 0%,#4a148c 50%,#880e4f 100%);min-height:100vh;color:#e0e0e0}
+#app{max-width:550px;margin:0 auto;padding:.8rem}
+h1{text-align:center;font-size:1.4rem;color:#ffcc80;text-shadow:0 2px 10px rgba(255,152,0,.3);padding:.5rem 0;letter-spacing:.2em}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem;margin-bottom:.8rem}
+.stat{background:rgba(255,255,255,.08);border-radius:10px;padding:.5rem;text-align:center;backdrop-filter:blur(5px)}
+.stat .val{font-size:1.1rem;font-weight:bold;color:#ffcc80}
+.stat .lbl{font-size:.65rem;color:#b39ddb}
+.resort-view{background:rgba(0,0,0,.2);border-radius:14px;padding:1rem;margin-bottom:.8rem;min-height:120px;position:relative;overflow:hidden}
+.resort-view .ground{position:absolute;bottom:0;left:0;right:0;height:40px;background:linear-gradient(0deg,#2e7d32,#388e3c)}
+.bath-slots{display:flex;gap:.5rem;flex-wrap:wrap;position:relative;z-index:1}
+.bath-slot{width:70px;height:70px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.5rem;transition:all .3s;position:relative}
+.bath-slot .name{font-size:.55rem;color:#fff;margin-top:.2rem}
+.steam{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:.7rem;animation:steamUp 2s infinite;opacity:.5}
+@keyframes steamUp{0%{transform:translateX(-50%) translateY(0);opacity:.5}100%{transform:translateX(-50%) translateY(-15px);opacity:0}}
+.tourists{margin:.5rem 0;font-size:.8rem;min-height:1.5rem}
+.section{background:rgba(255,255,255,.06);border-radius:12px;padding:.8rem;margin-bottom:.6rem;backdrop-filter:blur(5px)}
+.section h2{font-size:.85rem;color:#ce93d8;margin-bottom:.5rem}
+.build-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.build-btn{padding:.6rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:#e0e0e0;cursor:pointer;font-family:inherit;font-size:.7rem;text-align:left;transition:all .2s}
+.build-btn:hover:not(:disabled){background:rgba(255,255,255,.15);border-color:#ffcc80}
+.build-btn:disabled{opacity:.35;cursor:default}
+.build-btn .price{color:#ffd54f;font-weight:bold}
+.build-btn .emoji{font-size:1.2rem}
+.log-area{max-height:70px;overflow-y:auto;font-size:.65rem;color:#9e9e9e;line-height:1.6}
+.auto-btn{width:100%;padding:.6rem;background:linear-gradient(135deg,#ff6f00,#f57c00);border:none;border-radius:8px;color:white;font-family:inherit;font-size:.8rem;cursor:pointer;margin-top:.3rem;transition:all .3s}
+.auto-btn:hover{transform:scale(1.02)}
+.auto-btn:disabled{opacity:.4;cursor:default}
+.progress-bar{height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin:.3rem 0;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#ffcc80,#ff8a65);transition:width .5s;border-radius:2px}
+</style>
+</head>
+<body>
+<div id="app">
+<h1>温泉タイクーン</h1>
+<div class="stats">
+  <div class="stat"><div class="val" id="sMoney">10000</div><div class="lbl">資金(円)</div></div>
+  <div class="stat"><div class="val" id="sTourists">0</div><div class="lbl">観光客</div></div>
+  <div class="stat"><div class="val" id="sRep">30</div><div class="lbl">評判</div></div>
+  <div class="stat"><div class="val" id="sDay">1</div><div class="lbl">日目</div></div>
+</div>
+<div class="resort-view">
+  <div class="bath-slots" id="bathSlots"></div>
+  <div class="ground"></div>
+</div>
+<div class="tourists" id="touristDisplay"></div>
+<div class="progress-bar"><div class="progress-fill" id="dayProgress" style="width:0%"></div></div>
+<div class="section">
+  <h2>建設メニュー</h2>
+  <div class="build-grid" id="buildMenu"></div>
+</div>
+<div class="section">
+  <h2>経営アクション</h2>
+  <button class="auto-btn" onclick="advertise()" id="adBtn">📢 宣伝する (2000円)</button>
+  <button class="auto-btn" onclick="doEvent()" style="background:linear-gradient(135deg,#6a1b9a,#8e24aa);margin-top:.3rem">🎆 イベント開催 (5000円)</button>
+</div>
+<div class="section">
+  <h2>ログ</h2>
+  <div class="log-area" id="log"></div>
+</div>
+</div>
+<script>
+let G={money:10000,day:1,rep:30,tourists:0,baths:[],income:0,autoRun:true,dayTimer:0};
+const bathTypes=[
+  {id:'hinoki',name:'檜風呂',emoji:'🪵',cost:3000,income:500,rep:5,cap:5,color:'#8d6e63'},
+  {id:'rotenburo',name:'露天風呂',emoji:'🏔️',cost:6000,income:1000,rep:10,cap:8,color:'#1565c0'},
+  {id:'rock',name:'岩風呂',emoji:'🪨',cost:5000,income:800,rep:8,cap:6,color:'#546e7a'},
+  {id:'sand',name:'砂風呂',emoji:'⏳',cost:8000,income:1200,rep:12,cap:4,color:'#ff8f00'},
+  {id:'mud',name:'泥風呂',emoji:'🫧',cost:10000,income:1500,rep:15,cap:6,color:'#5d4037'},
+  {id:'royal',name:'貴賓湯',emoji:'👑',cost:25000,income:4000,rep:25,cap:3,color:'#f9a825'},
+  {id:'ryokan',name:'旅館',emoji:'🏯',cost:15000,income:2000,rep:20,cap:10,color:'#c62828'},
+  {id:'shop',name:'土産店',emoji:'🎁',cost:4000,income:600,rep:3,cap:0,color:'#e91e63'},
+];
+let logs=[];
+function log(m){logs.unshift(m);if(logs.length>30)logs.pop();document.getElementById('log').innerHTML=logs.map(l=>'<div>'+l+'</div>').join('')}
+function fmt(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':n}
+function updateUI(){
+  document.getElementById('sMoney').textContent=fmt(G.money);
+  document.getElementById('sTourists').textContent=G.tourists;
+  document.getElementById('sRep').textContent=G.rep;
+  document.getElementById('sDay').textContent=G.day;
+  renderBaths();renderBuildMenu();
+}
+function renderBaths(){
+  const el=document.getElementById('bathSlots');el.innerHTML='';
+  G.baths.forEach(b=>{
+    el.innerHTML+=`<div class="bath-slot" style="background:${b.color}40;border:2px solid ${b.color}">
+      <div class="steam">♨️</div>${b.emoji}<div class="name">${b.name}</div></div>`;
+  });
+  if(G.baths.length===0)el.innerHTML='<div style="color:#666;font-size:.8rem;padding:2rem">まだ温泉がありません。建設しましょう！</div>';
+}
+function renderBuildMenu(){
+  const el=document.getElementById('buildMenu');el.innerHTML='';
+  bathTypes.forEach(bt=>{
+    const d=G.money<bt.cost;
+    el.innerHTML+=`<button class="build-btn" ${d?'disabled':''} onclick="build('${bt.id}')">
+      <span class="emoji">${bt.emoji}</span> ${bt.name}<br><span class="price">${fmt(bt.cost)}円</span> 収入+${fmt(bt.income)}/日</button>`;
+  });
+}
+function build(id){
+  const bt=bathTypes.find(b=>b.id===id);if(!bt||G.money<bt.cost)return;
+  G.money-=bt.cost;G.baths.push({...bt});G.rep=Math.min(100,G.rep+bt.rep);
+  log('🔨 '+bt.name+'を建設！(評判+'+bt.rep+')');updateUI();
+}
+function advertise(){
+  if(G.money<2000)return;G.money-=2000;G.rep=Math.min(100,G.rep+8);
+  log('📢 宣伝を実施！評判+8');updateUI();
+}
+function doEvent(){
+  if(G.money<5000)return;G.money-=5000;G.rep=Math.min(100,G.rep+15);
+  const bonus=Math.floor(Math.random()*5)+3;G.tourists+=bonus;
+  log('🎆 イベント開催！評判+15、観光客+'+bonus);updateUI();
+}
+function calcDailyIncome(){
+  let base=G.baths.reduce((s,b)=>s+b.income,0);
+  let cap=G.baths.reduce((s,b)=>s+b.cap,0);
+  let tourists=Math.min(cap,Math.floor(G.rep/10*2)+Math.floor(Math.random()*5));
+  return{income:base+tourists*200,tourists};
+}
+function processDay(){
+  G.day++;
+  const r=calcDailyIncome();
+  G.money+=r.income;G.tourists+=r.tourists;
+  const maint=G.baths.length*200;G.money-=maint;
+  // Random events
+  const ev=Math.random();
+  if(ev<.1){const bonus=1000+Math.floor(Math.random()*3000);G.money+=bonus;log('🎉 テレビ取材！臨時収入+'+fmt(bonus)+'円')}
+  else if(ev<.15){G.rep=Math.max(0,G.rep-5);log('😰 悪い口コミ...評判-5')}
+  else if(ev<.2){G.rep=Math.min(100,G.rep+3);log('📸 SNSでバズり！評判+3')}
+  log('📅 '+G.day+'日目 | 売上:'+fmt(r.income)+'円 維持費:'+fmt(maint)+'円 客:'+r.tourists+'人');
+  updateUI();
+}
+let dayProgress=0;
+function gameLoop(){
+  dayProgress+=0.5;
+  document.getElementById('dayProgress').style.width=dayProgress+'%';
+  if(dayProgress>=100){dayProgress=0;processDay()}
+  const td=document.getElementById('touristDisplay');
+  if(G.baths.length>0){
+    let emojis='';for(let i=0;i<Math.min(G.tourists%20,15);i++)emojis+=['🧑','👩','👴','👵','🧒'][Math.floor(Math.random()*5)];
+    td.textContent='来場者: '+emojis;
+  }else td.textContent='';
+  requestAnimationFrame(gameLoop);
+}
+updateUI();log('温泉タイクーンへようこそ！温泉を建設して観光客を呼び込もう！');
+gameLoop();
+</script>
+</body>
+</html>
