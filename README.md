@@ -19,3 +19,11 @@ open index.html
 
 - ブラウザだけで完結する温泉タイクーンアプリ
 - データはlocalStorageに保存（該当する場合）
+
+## デモ
+
+https://toukanno.github.io/onsen-tycoon/
+
+## ライセンス
+
+[MIT License](LICENSE)
